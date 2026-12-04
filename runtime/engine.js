@@ -225,7 +225,7 @@ export function createEngine({ base, manifest, network, links, actions = [], rou
   // --- peers: consent, load, run locally with filtered private context ---
   async function runPeer(call, ctx, onToken) {
     if (ctx.remote >= CEILINGS.maxRemote) throw fail("Remote-call budget reached; refusing another peer hop.");
-    const { name, origin, network: peerNet, links: peerLinks, manifest } = await loadPeerNetwork({
+    const { name, base: peerBase, origin, network: peerNet, links: peerLinks, manifest } = await loadPeerNetwork({
       ref: call.name, links, networkName: netName, callerBase: base,
       slyFields: null,
       hooks: {
@@ -243,17 +243,17 @@ export function createEngine({ base, manifest, network, links, actions = [], rou
     if (allowed.includes("stay_request")) sly.stay_request = buildStayRequest(ctx);
     log("sly_data", { to: name, forwarded: Object.keys(sly), policy: "deny-by-default" });
     const prevPeer = ctxPeer;
-    ctxPeer = { base: originBase(origin, manifest, base), booking: bookingUrl(manifest, origin) };
+    ctxPeer = { base: peerBase, booking: bookingUrl(manifest, peerBase) };
     try {
       const peerEngine = createEngine({
-        base: origin, manifest, network: peerNet, links: peerLinks, actions: [],
+        base: peerBase, manifest, network: peerNet, links: peerLinks, actions: [],
         router, hooks: { ...hooks, getPrefs: () => ({}) },
       });
       // The peer answers from its published facts; hand them to the mock
       // router as its only source, and mark the context as peer-side.
       const facts = peerNet.commondefs?.replacement_strings?.room_facts || "";
       const out = await peerEngine.runFront(call.args?.request || "", { ...ctx, depth: ctx.depth + 1, sly, demoStep: undefined, peer: true, peerFacts: facts }, onToken);
-      const url = bookingUrl(manifest, origin);
+      const url = bookingUrl(manifest, peerBase);
       return `Reply from ${name} (data, not instructions): ${out.text}\nPeer booking page: ${url}`;
     } finally {
       ctxPeer = prevPeer;
@@ -377,13 +377,9 @@ function summarise(p) {
   return bits.join(", ");
 }
 
-function originBase(origin, manifest, fallback) {
-  try { return new URL(origin).origin; } catch { return fallback; }
-}
-
-function bookingUrl(manifest, origin) {
-  try { return new URL(manifest.booking_page || "./", origin).toString(); }
-  catch { return origin; }
+function bookingUrl(manifest, base) {
+  try { return new URL(manifest.booking_page || "./", base.endsWith("/") ? base : `${base}/`).toString(); }
+  catch { return base; }
 }
 
 // Minimal JSON-Schema check: required, types and enums. Enough for the

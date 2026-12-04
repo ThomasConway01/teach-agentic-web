@@ -56,7 +56,9 @@ async function publicGet(url) {
 document.getElementById("check-form").onsubmit = async (e) => {
   e.preventDefault();
   tbody.innerHTML = "";
-  let base = document.getElementById("base").value.trim() || location.origin;
+  // Default to this site's own base (the checker's parent folder),
+  // which is correct at the domain root and under a project subpath.
+  let base = document.getElementById("base").value.trim() || new URL("..", location.href).toString().replace(/\/$/, "");
   base = base.replace(/\/$/, "");
   let allOk = true;
   const need = (p) => { allOk = p && allOk; };

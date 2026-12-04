@@ -11,9 +11,12 @@ import { requestConsent, assertAllowedScheme } from "./consent.js";
 import { log } from "./trace.js";
 
 // Split "https://peer.example/agents/transit" into site base + network name.
+// The base keeps a trailing slash while resolving, so a relative binding
+// such as ./peers/x stays under a project subpath instead of dropping it.
 export function splitPeerUrl(peerUrl, callerBase) {
+  const baseWithSlash = callerBase.endsWith("/") ? callerBase : `${callerBase}/`;
   let abs;
-  try { abs = new URL(peerUrl, callerBase).toString(); }
+  try { abs = new URL(peerUrl, baseWithSlash).toString(); }
   catch { throw new Error(`Not a usable peer URL: ${peerUrl}.`); }
   const u = new URL(abs);
   const segs = u.pathname.split("/").filter(Boolean);

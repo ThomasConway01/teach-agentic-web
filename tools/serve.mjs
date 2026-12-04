@@ -53,8 +53,11 @@ const server = createServer(async (req, res) => {
     }
     const body = await readFile(file);
     const out = { "content-type": MIME[extname(file)] || "application/octet-stream" };
+    // _headers routes are site-rooted ("/links.json"); match them as a
+    // suffix so the same file also works when the site sits under a subpath.
     for (const [route, extra] of headers) {
-      if (route.endsWith("*") ? path.startsWith(route.slice(0, -1)) : path === route) Object.assign(out, extra);
+      const bare = route.endsWith("*") ? route.slice(0, -1) : route;
+      if (route.endsWith("*") ? path.startsWith(bare) || path.endsWith(bare) : path === route || path.endsWith(route)) Object.assign(out, extra);
     }
     if (req.method === "OPTIONS") {
       out["access-control-allow-methods"] = "GET, OPTIONS";

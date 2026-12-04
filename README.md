@@ -34,20 +34,27 @@ never to a peer site. Delete it any time with **Delete setup**.
 
 ## Deploy it
 
-This is a plain static folder. Any static host works; I use Cloudflare Pages:
+This is a plain static folder. Any static host works; `_headers` is honoured
+by Cloudflare Pages, Netlify and compatible hosts, and `.htaccess` covers
+Apache. The site needs no build step and works from a subpath.
 
-1. Push this folder to a repo (or drag it into the Pages dashboard).
-2. Build command: none. Output directory: the repo root.
-3. Done — HTTPS and the `_headers` file are picked up automatically.
+### GitHub Pages (HTTPS, no extra login for readers)
 
-The `_headers` file sends `Access-Control-Allow-Origin: *` on the public agent
-artefacts (`agent-manifest.json`, the network files, `links.json`, `agent-mcp.json`,
-the `.well-known` files). That is what lets other agentic sites load Teach's
-network. An `.htaccess` with the same headers is included for Apache hosts.
+1. Create a public repo named `teach-agentic-web` and push this folder to
+   `main` at the root.
+2. In the repo: Settings → Pages → Deploy from a branch → `main` / root.
+3. The site appears at `https://<you>.github.io/teach-agentic-web/` with
+   HTTPS. Pages sends `Access-Control-Allow-Origin: *` on real files, so the
+   `_headers` file is simply ignored there — keep it for other hosts.
+4. `.nojekyll` is committed so `/.well-known/` is served as plain files
+   (otherwise Jekyll would swallow the dot-folder).
+5. Confirm with the checker:
+   `node tools/check-site.mjs https://<you>.github.io/teach-agentic-web/ --deep`
 
-A hosted deployment gets real HTTPS from the platform, which is what the spec
-wants in production. Locally, plain `http://127.0.0.1` is the spec's accepted
-loopback exception.
+Cloudflare Pages also works (push, no build command, output = repo root) and
+there `_headers` applies. Either way the deployed URL gets real HTTPS, which
+is what the spec wants in production. Locally, plain `http://127.0.0.1` is the
+spec's accepted loopback exception.
 
 ## What's in the folder
 
