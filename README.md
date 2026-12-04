@@ -11,6 +11,8 @@ agent network itself. If you add your own model key, the same network runs on yo
 model. If you don't, a built-in demo router walks the same pipeline with scripted
 replies so the whole thing still works end to end.
 
+Live site: [https://thomasconway01.github.io/teach-agentic-web/](https://thomasconway01.github.io/teach-agentic-web/).
+
 ## Try it in 90 seconds
 
 You need Node 18 or newer (only for the local server and the checker — the site
@@ -43,13 +45,13 @@ Apache. The site needs no build step and works from a subpath.
 1. Create a public repo named `teach-agentic-web` and push this folder to
    `main` at the root.
 2. In the repo: Settings → Pages → Deploy from a branch → `main` / root.
-3. The site appears at `https://<you>.github.io/teach-agentic-web/` with
+3. The site appears at `https://thomasconway01.github.io/teach-agentic-web/` with
    HTTPS. Pages sends `Access-Control-Allow-Origin: *` on real files, so the
    `_headers` file is simply ignored there — keep it for other hosts.
 4. `.nojekyll` is committed so `/.well-known/` is served as plain files
    (otherwise Jekyll would swallow the dot-folder).
 5. Confirm with the checker:
-   `node tools/check-site.mjs https://<you>.github.io/teach-agentic-web/ --deep`
+   `node tools/check-site.mjs https://thomasconway01.github.io/teach-agentic-web/ --deep`
 
 Cloudflare Pages also works (push, no build command, output = repo root) and
 there `_headers` applies. Either way the deployed URL gets real HTTPS, which

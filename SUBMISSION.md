@@ -63,7 +63,7 @@ for the personal ledger.
 
 ## Links
 
-- Live site: <paste Cloudflare Pages URL here>
+- Live site: https://thomasconway01.github.io/teach-agentic-web/
 - Demo video (under 2 min, narrated by me): <paste YouTube URL here>
 - Screenshots: attached (see `SCREENSHOTS.md` for the list)
 
