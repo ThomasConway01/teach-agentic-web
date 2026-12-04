@@ -1,0 +1,7 @@
+# Teach Apache headers (fallback for Apache hosts; Cloudflare Pages uses _headers).
+# Written by Thomas Conway.
+<IfModule mod_headers.c>
+  <FilesMatch "^(agent-manifest\.json|teach_booking\.network\.json|tidewhistle_guesthouse\.network\.json|links\.json|agent-mcp\.json|teach\.json|teach-agent\.json)$">
+    Header always set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>

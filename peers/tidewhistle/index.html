@@ -1,0 +1,56 @@
+<!-- Written by Thomas Conway. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewhistle Guesthouse - demo peer of Teach</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #123; }
+  .card { border: 1px solid #9fc3cf; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #f4fafc; }
+  label { display: block; margin: 0.5rem 0 0.2rem; font-weight: 600; }
+  input, select, button { font-size: 1rem; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid #9fc3cf; }
+  button { background: #1b5e73; color: #fff; border: none; cursor: pointer; margin-top: 0.8rem; }
+  #answer { white-space: pre-line; }
+  a.back { color: #1b5e73; }
+</style>
+</head>
+<body>
+<h1>Tidewhistle Guesthouse</h1>
+<p>A tiny demo peer for <a class="back" href="../../index.html">Teach</a>. Teach loads this site's
+<code>agent-manifest.json</code> and <code>tidewhistle_guesthouse.network.json</code> and runs the
+network in its own visitor's browser - this page never sees Teach's visitors or their keys.</p>
+<div class="card" id="facts"></div>
+<h2>Ask the guesthouse</h2>
+<div class="card">
+  <label for="q">Question (answered from the published facts only)</label>
+  <input id="q" style="width:100%" value="Which room is step-free, and can I bring my dog?">
+  <button id="ask">Ask</button>
+  <p id="answer"></p>
+</div>
+<h2>Book directly</h2>
+<div class="card">
+  <label for="room">Room</label>
+  <select id="room"><option>Lantern Room</option><option>Garden Room</option><option>Attic Suite</option></select>
+  <label for="who">Name</label>
+  <input id="who" style="width:100%" placeholder="e.g. Ana Silva">
+  <button id="book">Request booking</button>
+  <p id="receipt"></p>
+</div>
+<script type="module">
+import { answerFromFacts } from "../../runtime/llm.js";
+import { catalog } from "./peer-actions.js";
+const facts = (await catalog[0].handler()).text;
+document.getElementById("facts").textContent = facts;
+document.getElementById("ask").onclick = () => {
+  document.getElementById("answer").textContent = answerFromFacts(document.getElementById("q").value, facts);
+};
+document.getElementById("book").onclick = () => {
+  const who = document.getElementById("who").value.trim() || "Visitor";
+  const code = "TW-" + Date.now().toString(36).slice(-4).toUpperCase();
+  document.getElementById("receipt").textContent = `Thanks ${who}: request noted for the ${document.getElementById("room").value}. Reference ${code}. (Demo ledger in this browser only.)`;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!-- Written by Thomas Conway. -->
+<!-- Teach: a teachable personal booking assistant and an open agentic website. -->
+<!-- The assistant mounts on #agent-app; the runtime boots from app.js. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach - your teachable booking assistant</title>
+<meta name="description" content="Teach learns your travel tastes in your browser, compares stays, asks peer agentic sites, and drafts or makes bookings with your approval.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="logo" aria-hidden="true">🎒</span><span>Teach</span></div>
+    <nav class="tabs" role="tablist" aria-label="Teach sections">
+      <button role="tab" data-tab="chat" class="active">Chat</button>
+      <button role="tab" data-tab="teach">Teach me</button>
+      <button role="tab" data-tab="stays">Stays</button>
+      <button role="tab" data-tab="peers">Peers</button>
+      <button role="tab" data-tab="trace">Trace</button>
+      <button role="tab" data-tab="settings">⚙ AI model settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>A booking assistant you teach, not one that tracks you.</h1>
+      <p>Tell Teach your budget, dates, appetite and dealbreakers. It remembers everything
+      <strong>on this device only</strong>, compares stays against what it learned, asks peer
+      agentic guesthouses for availability <strong>with your approval each time</strong>, then
+      drafts or makes the booking.</p>
+      <div class="hero-actions">
+        <button id="demo-run" class="primary">▶ Run the 90-second guided demo (no key needed)</button>
+        <span id="router-badge" class="badge">router: …</span>
+        <span id="validate-badge" class="badge">validating…</span>
+      </div>
+      <p id="boot-status" class="muted" role="status"></p>
+    </div>
+  </section>
+
+  <div id="agent-app">
+    <section id="panel-chat" data-panel="chat" data-ns-slot="chat">
+      <div id="ns-msgs" aria-live="polite"></div>
+      <div id="activity" class="muted"></div>
+      <form id="chat-form">
+        <label class="visually-hidden" for="chat-input">Ask Teach</label>
+        <input id="chat-input" autocomplete="off" placeholder="e.g. I like quiet places under $130, and I bring my dog…">
+        <button type="submit" class="primary">Send</button>
+      </form>
+      <p class="muted small">No key? The guided demo and the mock router answer from this site's real data.
+      With a key, the same agent network runs on your model instead. Your key never leaves this browser except to your router.</p>
+    </section>
+
+    <section id="panel-teach" data-panel="teach" hidden>
+      <h2>Teach me your tastes</h2>
+      <p class="muted">Everything here is stored only in this browser. The agent reads it before every search.</p>
+      <form id="teach-form" data-ns-slot="teach">
+        <div class="grid">
+          <label>Max per night (USD)<input id="f-budget" type="number" min="0" placeholder="130"></label>
+          <label>Party<input id="f-party" placeholder="2 guests"></label>
+          <label>Dates<input id="f-dates" placeholder="flexible next month"></label>
+          <label>Pets
+            <select id="f-pets"><option value="">none</option><option value="dog">dog</option><option value="cat">cat</option></select>
+          </label>
+          <label>Food<input id="f-food" placeholder="vegetarian options"></label>
+          <label class="check"><input id="f-access" type="checkbox"> Step-free access needed</label>
+          <label class="check"><input id="f-quiet" type="checkbox"> Quiet matters</label>
+        </div>
+        <label>Dealbreakers (comma separated)<input id="f-deal" placeholder="over budget, no dogs"></label>
+        <div class="row"><button type="submit" class="primary">Remember this</button><button type="button" id="forget">Forget everything</button></div>
+      </form>
+      <h3>What I know about you</h3>
+      <pre id="prefs-view">(nothing yet)</pre>
+    </section>
+
+    <section id="panel-stays" data-panel="stays" hidden>
+      <h2>Stays on this site</h2>
+      <div id="stays-list"></div>
+      <h3>My bookings</h3>
+      <div id="bookings-list"><p class="muted">None yet - chat or run the demo to book.</p></div>
+      <form id="lookup-form" class="row">
+        <label class="visually-hidden" for="lookup-code">Booking code</label>
+        <input id="lookup-code" placeholder="Booking code, e.g. TEA-AB12">
+        <button type="submit">Look up</button>
+        <button type="button" id="cancel-booking">Cancel it</button>
+      </form>
+      <p id="lookup-out" class="muted"></p>
+    </section>
+
+    <section id="panel-peers" data-panel="peers" hidden>
+      <h2>Peer agentic sites</h2>
+      <p class="muted">Named bindings from <code>links.json</code>. Overrides you add here live in this
+      browser only - the published file never changes. Every contact asks for your approval first.</p>
+      <div id="peers-list"></div>
+      <h3>Teach another peer a name</h3>
+      <form id="peer-form" class="row">
+        <input id="peer-name" placeholder=" symbolic name, e.g. harbour_tours " required>
+        <input id="peer-url" placeholder=" peer network URL, e.g. https://peer.example/agents/tours " required>
+        <button type="submit">Save binding</button>
+      </form>
+      <p class="muted small">A peer URL is the site base plus the network name, e.g.
+      <code>https://peer.example/agents/transit</code>. Teach fetches that base's
+      <code>agent-manifest.json</code>, takes the exact name match, and refuses anything else.</p>
+    </section>
+
+    <section id="panel-trace" data-panel="trace" hidden>
+      <h2>What the agent did <button id="trace-clear" type="button">Clear</button></h2>
+      <p class="muted">Router, origins contacted, agent and tool calls, consent decisions, errors and receipts. Keys are never shown.</p>
+      <div id="trace-log"></div>
+    </section>
+
+    <section id="panel-settings" data-panel="settings" data-ns-slot="settings" hidden>
+      <h2>⚙ AI model settings</h2>
+      <p id="pays-line" class="muted"></p>
+      <form id="settings-form">
+        <label>Provider
+          <select id="s-provider"></select>
+        </label>
+        <label>Provider URL (OpenAI-compatible)<input id="s-url" placeholder="https://api.openai.com/v1"></label>
+        <label>Model<input id="s-model" placeholder="gpt-4o-mini"></label>
+        <label>API key<input id="s-key" type="password" autocomplete="off" placeholder="sk-… (stored only in this browser)"></label>
+        <div class="row">
+          <button type="submit" class="primary">Save and start</button>
+          <button type="button" id="s-delete">Delete setup</button>
+        </div>
+      </form>
+      <h3>Extra MCP servers <span class="muted small">(optional, approved per use)</span></h3>
+      <form id="mcp-form" class="row">
+        <input id="mcp-url" placeholder="https://tools.example/mcp">
+        <input id="mcp-tools" placeholder="allowed tools, comma separated">
+        <button type="submit">Add server</button>
+      </form>
+      <div id="mcp-list"></div>
+      <h3>Privacy</h3>
+      <div class="row"><button type="button" id="consent-reset">Forget session peer approvals</button></div>
+    </section>
+  </div>
+
+  <footer class="muted small">
+    <p>Teach is a static site: no accounts, no tracking, no server. Preferences, drafts and bookings live in your browser.
+    Peer networks run in your browser on your router. <a href="./checker/">Conformance checker</a> ·
+    <a href="./peers/tidewhistle/">Demo peer</a></p>
+  </footer>
+</main>
+
+<dialog id="consent-dialog" aria-labelledby="consent-title">
+  <form method="dialog">
+    <h3 id="consent-title">Let Teach contact a peer site?</h3>
+    <p><strong>Origin:</strong> <code id="consent-origin"></code></p>
+    <p><strong>Purpose:</strong> <span id="consent-purpose"></span></p>
+    <p class="muted small">Request preview (first 140 characters):</p>
+    <pre id="consent-preview"></pre>
+    <p class="muted small">Your model key is never sent to the peer. Session approvals last until you close or reset.</p>
+    <div class="row">
+      <button value="once" class="primary">Allow once</button>
+      <button value="always">Always allow this origin</button>
+      <button value="decline">Decline</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h3 id="confirm-title">Confirm this action?</h3>
+    <p><strong>Action:</strong> <code id="confirm-action"></code> on <code id="confirm-origin"></code></p>
+    <pre id="confirm-args"></pre>
+    <p class="muted small">Nothing runs unless you confirm. Timeouts after a write report an unknown outcome, never a success.</p>
+    <div class="row">
+      <button value="yes" class="primary">Confirm and run</button>
+      <button value="no">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

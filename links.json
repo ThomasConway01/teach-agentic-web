@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "teach_booking": {
+      "tidewhistle_guesthouse": "./peers/tidewhistle/tidewhistle_guesthouse"
+    }
+  }
+}

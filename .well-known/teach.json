@@ -1,0 +1,20 @@
+{
+  "protocol": "teach-link/v1",
+  "exports": [
+    {
+      "network": "teach_booking",
+      "front_man": "teach_concierge",
+      "aliases": [
+        "teach_booking",
+        "teach_concierge"
+      ],
+      "url": "teach_booking"
+    }
+  ],
+  "imports": [
+    "tidewhistle_guesthouse"
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

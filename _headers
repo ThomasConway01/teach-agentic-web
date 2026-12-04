@@ -1,0 +1,28 @@
+# Teach static hosting headers.
+# Written by Thomas Conway.
+# Served as-is by Cloudflare Pages, Netlify and compatible static hosts so that
+# other agentic sites can fetch the public artifacts cross-origin (spec 3.3/3.4).
+# If this site lives under a subpath, prefix each path with it.
+
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/teach_booking.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/teach.json
+  Access-Control-Allow-Origin: *
+/.well-known/teach-agent.json
+  Access-Control-Allow-Origin: *
+/peers/tidewhistle/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/peers/tidewhistle/tidewhistle_guesthouse.network.json
+  Access-Control-Allow-Origin: *
+/peers/tidewhistle/links.json
+  Access-Control-Allow-Origin: *
+/peers/tidewhistle/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/bridge/action-bridge.html
+  X-Frame-Options: ALLOWALL

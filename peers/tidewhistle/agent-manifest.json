@@ -1,0 +1,78 @@
+{
+  "brand": "Tidewhistle Guesthouse (Teach demo peer)",
+  "networks": [
+    {
+      "name": "tidewhistle_guesthouse",
+      "front_man": "tidewhistle_assistant",
+      "hocon": "./tidewhistle_guesthouse.network.json",
+      "description": "Ask about Tidewhistle's rooms, prices and house policies, and what is free on given dates.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which room is step-free, and can I bring my dog?",
+        "What is free for two guests for two nights, and what would each cost?",
+        "How much is breakfast, and when is check-in?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1",
+    "note": "Peer networks never receive a visitor key. They run on the caller's router in the caller's browser."
+  },
+  "allowed_peers": [
+    "self"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This peer calls no other sites."
+  },
+  "agent_mcp": {
+    "protocol": "teach-agent-mcp/v1",
+    "network": "tidewhistle_guesthouse",
+    "front_man": "tidewhistle_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1b5e73"
+  },
+  "linking": {
+    "protocol": "teach-link/v1",
+    "exports": [
+      {
+        "network": "tidewhistle_guesthouse",
+        "front_man": "tidewhistle_assistant",
+        "aliases": [
+          "tidewhistle_guesthouse",
+          "tidewhistle_assistant"
+        ],
+        "url": "tidewhistle_guesthouse"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "booking_page": "./index.html",
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./peer-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "website_get_room_facts"
+    ]
+  }
+}

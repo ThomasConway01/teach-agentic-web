@@ -1,0 +1,5 @@
+{
+  "protocol": "teach-link/v1",
+  "network": "teach_booking",
+  "actions": "./bridge/action-bridge.html"
+}

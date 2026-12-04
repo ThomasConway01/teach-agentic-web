@@ -1,0 +1,18 @@
+<!-- Written by Thomas Conway. -->
+<!-- Minimal action bridge: other agent sites load this page in a hidden frame. -->
+<!-- This static build shares reads only; writes happen on the peer page itself. -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Teach action bridge</title></head>
+<body>
+<script type="module">
+import { catalog } from "../peer-actions.js";
+const actions = catalog.map(({ name, description, effect, schema }) => ({ name, description, effect, schema }));
+window.addEventListener("message", async (event) => {
+  const msg = event.data || {};
+  if (msg.protocol !== "teach-link/v1" || msg.kind !== "list-actions") return;
+  event.source.postMessage({ protocol: "teach-link/v1", kind: "actions", actions }, event.origin);
+});
+</script>
+</body>
+</html>

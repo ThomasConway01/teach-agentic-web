@@ -1,0 +1,7 @@
+{
+  "protocol": "teach-agent-mcp/v1",
+  "network": "teach_booking",
+  "front_man": "teach_concierge",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

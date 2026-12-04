@@ -1,0 +1,93 @@
+{
+  "brand": "Teach - Personal Booking Assistant",
+  "networks": [
+    {
+      "name": "teach_booking",
+      "front_man": "teach_concierge",
+      "hocon": "./teach_booking.network.json",
+      "description": "Learns your travel tastes, compares stays against them, and drafts or makes bookings with your approval.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "I like quiet places under $130 a night, and I always bring my dog.",
+        "What is free for two nights next month for two guests and a dog?",
+        "Ask the guesthouse peer what it has free, and compare it with my budget.",
+        "Draft a booking for the cheapest option that takes dogs.",
+        "Book it for me, arriving Friday."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1",
+    "note": "No publisher key is shipped. Bring your own OpenAI-compatible key in AI model settings, or run the built-in guided demo which needs no key at all."
+  },
+  "demo_router": {
+    "id": "teach-mock-1",
+    "label": "Guided demo (no key needed)",
+    "description": "A deterministic built-in router that walks the network with scripted replies and the same validated site actions. No text leaves the browser."
+  },
+  "allowed_peers": [
+    "self"
+  ],
+  "peer_policy": {
+    "mode": "open-with-consent",
+    "deny_origins": [],
+    "note": "Any https peer, plus loopback hosts for local development, may be loaded after the visitor explicitly approves the origin and purpose. http is refused except on loopback. The visitor's key is never sent to a peer."
+  },
+  "agent_mcp": {
+    "protocol": "teach-agent-mcp/v1",
+    "network": "teach_booking",
+    "front_man": "teach_concierge",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4f46e5"
+  },
+  "linking": {
+    "protocol": "teach-link/v1",
+    "exports": [
+      {
+        "network": "teach_booking",
+        "front_man": "teach_concierge",
+        "aliases": [
+          "teach_booking",
+          "teach_concierge"
+        ],
+        "url": "teach_booking"
+      }
+    ],
+    "imports": [
+      "tidewhistle_guesthouse"
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "booking_page": "./index.html#stays",
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "website_get_preferences",
+      "website_save_preferences",
+      "website_search_stays",
+      "website_draft_booking",
+      "website_place_booking",
+      "website_lookup_booking",
+      "website_cancel_booking"
+    ]
+  }
+}

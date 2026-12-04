@@ -1,0 +1,103 @@
+<!-- Written by Thomas Conway. -->
+<!-- Browser edition of the Teach conformance checker. Each artefact fetch -->
+<!-- happens on an explicit button click, which doubles as the visitor's   -->
+<!-- consent for that cross-origin contact. Same-origin runs also display   -->
+<!-- the actual CORS header values, which cross-origin pages cannot read.  -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach conformance checker</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<style>main.wrap{padding-bottom:3rem} table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);font-size:.9rem} .pass{color:var(--good);font-weight:700} .fail{color:var(--bad);font-weight:700}</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner">
+  <div class="brand"><span class="logo">🎒</span><span>Teach checker</span></div>
+  <nav class="tabs"><a href="../index.html">← back to Teach</a></nav>
+</div></header>
+<main class="wrap">
+  <h1>Is that site a conforming agentic site?</h1>
+  <p class="muted">Paste any site base URL. Each fetch below happens only when you click it,
+  so every cross-origin contact has your explicit approval. A readable fetch proves the
+  peer's CORS headers let this origin in (cross-origin pages cannot read the header
+  values themselves; same-origin checks show them).</p>
+  <form id="check-form" class="row">
+    <input id="base" style="flex:2" placeholder="https://example.com  (defaults to this site)">
+    <button type="submit" class="primary">Check</button>
+  </form>
+  <table id="results"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table>
+  <p class="muted small">The same checks ship as a CLI: <code>node tools/check-site.mjs &lt;base&gt;</code>,
+  which additionally asserts the exact <code>Access-Control-Allow-Origin: *</code> values.</p>
+</main>
+<script type="module">
+import { validateManifest, validateNetwork } from "../runtime/validate.js";
+
+const tbody = document.querySelector("#results tbody");
+function row(name, pass, detail = "") {
+  const tr = document.createElement("tr");
+  const a = document.createElement("td"); a.textContent = name;
+  const b = document.createElement("td"); b.textContent = pass ? "PASS" : "FAIL"; b.className = pass ? "pass" : "fail";
+  const c = document.createElement("td"); c.textContent = detail;
+  tr.append(a, b, c); tbody.prepend(tr);
+  return pass;
+}
+
+// One artefact fetch per explicit click: the click IS the consent.
+async function publicGet(url) {
+  const res = await fetch(url, { mode: "cors", credentials: "omit" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  return { json, cors: res.headers.get("access-control-allow-origin"), raw: JSON.stringify(json) };
+}
+
+document.getElementById("check-form").onsubmit = async (e) => {
+  e.preventDefault();
+  tbody.innerHTML = "";
+  let base = document.getElementById("base").value.trim() || location.origin;
+  base = base.replace(/\/$/, "");
+  let allOk = true;
+  const need = (p) => { allOk = p && allOk; };
+  try {
+    const { json: manifest, cors } = await publicGet(`${base}/agent-manifest.json`);
+    need(row("agent-manifest.json is public JSON", true, `CORS allows this page${cors ? ` (value: ${cors})` : ""}`));
+    const m = validateManifest(manifest);
+    need(row("manifest names networks with front_man + hocon", m.ok, m.errors.join(" ") || `${manifest.networks.length} network(s)`));
+    let links = { version: 1, networks: {} };
+    try {
+      const l = await publicGet(`${base}/links.json`);
+      links = l.json;
+      need(row("links.json is a peer-link map", !!(links && links.networks), ""));
+    } catch (err) { need(row("links.json is a peer-link map", false, err.message)); }
+    for (const entry of manifest.networks || []) {
+      const url = new URL(entry.hocon, `${base}/`).toString();
+      const { json: net, raw } = await publicGet(url);
+      const v = validateNetwork(net, links, entry.name);
+      need(row(`network ${entry.name} validates`, v.ok, v.errors.join(" ") || `${net.tools.length} agent(s)`));
+      need(row(`network ${entry.name} is data-only`, !/"include"\s*:|\$\{/.test(raw), "no includes or substitutions"));
+      const bindings = links.networks?.[entry.name] || {};
+      for (const [symbol, ref] of Object.entries(bindings)) {
+        try {
+          const u = new URL(ref, `${base}/`);
+          const segs = u.pathname.split("/").filter(Boolean);
+          const name = segs.pop();
+          const siteBase = `${u.origin}${segs.length ? "/" + segs.join("/") : ""}`;
+          const pm = await publicGet(`${siteBase}/agent-manifest.json`);
+          const match = pm.json.networks?.find((n) => n.name === name);
+          if (!match) { need(row(`peer "${symbol}" exact name match`, false, "no such network; refusing substitute")); continue; }
+          const pn = await publicGet(new URL(match.hocon, `${siteBase}/`).toString());
+          const pv = validateNetwork(pn.json, { version: 1, networks: {} }, name);
+          need(row(`peer "${symbol}" loads`, pv.ok, `${name} (${pn.json.tools?.length || 0} agents)`));
+        } catch (err) { need(row(`peer "${symbol}" loads`, false, err.message)); }
+      }
+    }
+    row("overall", allOk, allOk ? "All checks passed." : "Some checks failed - see rows above.");
+  } catch (err) {
+    row("site bundle readable", false, `${err.message}. The peer must allow this origin via CORS.`);
+  }
+};
+</script>
+</body>
+</html>
